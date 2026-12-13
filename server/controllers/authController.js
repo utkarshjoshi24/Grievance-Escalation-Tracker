@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+const { sendWelcomeEmail, sendLoginAlertEmail } = require('../utils/emailService');
 
 /**
  * Format user object for API responses
@@ -98,11 +99,15 @@ exports.register = async (req, res, next) => {
 
     const token = generateToken(user);
 
+    // Send welcome email (non-blocking if SMTP is not configured or fails)
+    const emailResult = await sendWelcomeEmail(user);
+
     res.status(201).json({
       success: true,
       data: {
         token,
         user: formatUser(user),
+        emailNotification: emailResult,
       },
       message: 'User registered successfully',
     });
@@ -152,11 +157,15 @@ exports.login = async (req, res, next) => {
 
     const token = generateToken(user);
 
+    // Send login notification email (non-blocking if SMTP is not configured or fails)
+    const emailResult = await sendLoginAlertEmail(user, { ip: req.ip });
+
     res.status(200).json({
       success: true,
       data: {
         token,
         user: formatUser(user),
+        emailNotification: emailResult,
       },
       message: 'Authentication successful',
     });

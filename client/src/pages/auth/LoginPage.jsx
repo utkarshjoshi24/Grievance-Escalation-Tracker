@@ -49,8 +49,8 @@ export const LoginPage = () => {
   const { login, loading } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState(ROLE_CONFIGS[selectedRole].defaultEmail);
-  const [password, setPassword] = useState(ROLE_CONFIGS[selectedRole].defaultPassword);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
 
   // Sync state if query param changes
@@ -58,16 +58,16 @@ export const LoginPage = () => {
     const roleParam = searchParams.get('role');
     if (roleParam && ROLE_CONFIGS[roleParam] && roleParam !== selectedRole) {
       setSelectedRole(roleParam);
-      setEmail(ROLE_CONFIGS[roleParam].defaultEmail);
-      setPassword(ROLE_CONFIGS[roleParam].defaultPassword);
+      setEmail('');
+      setPassword('');
     }
   }, [searchParams]);
 
   const handleRoleTabChange = (roleKey) => {
     setSelectedRole(roleKey);
     setSearchParams({ role: roleKey });
-    setEmail(ROLE_CONFIGS[roleKey].defaultEmail);
-    setPassword(ROLE_CONFIGS[roleKey].defaultPassword);
+    setEmail('');
+    setPassword('');
     setError(null);
   };
 
